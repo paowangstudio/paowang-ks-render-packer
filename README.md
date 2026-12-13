@@ -1,5 +1,25 @@
 # 炮王 ks 渲染一键打包器 · KeyShot `.bip` → `.ksp` 打包工具
 
+## [下载 V2.5 预览版 · Windows](https://github.com/1187574340yangping-hash/paowang-ks-render-packer/raw/refs/heads/main/KSP-Studio-2.5.exe)
+
+新版工作台沿用杨平的 V2.4 打包核心。打开右上角「图解与验收」可查看目录示例、资源检查方法和异机验收步骤。下方保留 V2.4 原版。
+
+```mermaid
+flowchart LR
+    A[选择 BIP 文件或目录] --> B[检查同级 ks 贴图目录]
+    B --> C[预览清单]
+    C --> D{资源齐全且来源正确？}
+    D -->|否| B
+    D -->|是| E[分开或合并打包]
+    E --> F[异机打开 KSP 核对渲染]
+```
+
+**已知限制**　不同目录的同名贴图可能选错。请先核对来源，必要时将正确的贴图单独放入资源目录。已测试单场景预览、打包、压缩包完整性和 BIP 内容一致性，尚未验证异机渲染。
+
+SHA256 · `02FCC2E184865B2210F299669830601F0764849D6501401FB236D32CA7DAB09A`
+
+## V2.4 原版
+
 **一句话说明**：把 KeyShot 场景文件 `.bip` 和它引用的贴图、HDR、PSD 自动收齐，一键打成一个 `.ksp`（KeyShot Package）文件；Windows 单文件绿色程序，双击即用，不用装 KeyShot 插件，也不用装 Python。
 
 **English**: A portable Windows tool that converts KeyShot `.bip` scene files into `.ksp` (KeyShot Package) files, automatically collecting referenced textures, HDRIs and PSDs. No installation, no Python, no KeyShot plugin required.
