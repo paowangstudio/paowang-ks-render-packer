@@ -1,6 +1,6 @@
 # 炮王 ks 渲染一键打包器 · KeyShot `.bip` → `.ksp` 打包工具
 
-## [下载 V2.5 预览版 · Windows](https://github.com/1187574340yangping-hash/paowang-ks-render-packer/raw/refs/heads/main/KSP-Studio-2.5.exe)
+## [下载 V2.5 预览版 · Windows](https://github.com/paowangstudio/paowang-ks-render-packer/raw/refs/heads/main/KSP-Studio-2.5.exe)
 
 新版工作台沿用杨平的 V2.4 打包核心。打开右上角「图解与验收」可查看目录示例、资源检查方法和异机验收步骤。下方保留 V2.4 原版。
 
@@ -40,7 +40,7 @@ SHA256 · `02FCC2E184865B2210F299669830601F0764849D6501401FB236D32CA7DAB09A`
 
 ## ⬇️ 下载（Windows，免安装）
 
-### [👉 直接下载 炮王ks渲染一键打包器.exe（10.1 MB）](https://github.com/1187574340yangping-hash/paowang-ks-render-packer/raw/refs/heads/main/%E7%82%AE%E7%8E%8Bks%E6%B8%B2%E6%9F%93%E4%B8%80%E9%94%AE%E6%89%93%E5%8C%85%E5%99%A8.exe)
+### [👉 直接下载 炮王ks渲染一键打包器.exe（10.1 MB）](https://github.com/paowangstudio/paowang-ks-render-packer/raw/refs/heads/main/%E7%82%AE%E7%8E%8Bks%E6%B8%B2%E6%9F%93%E4%B8%80%E9%94%AE%E6%89%93%E5%8C%85%E5%99%A8.exe)
 
 下载后**直接双击**即可打开图形界面，不需要解压、不需要安装、不需要管理员权限。也可以在仓库文件列表里点 [`炮王ks渲染一键打包器.exe`](./炮王ks渲染一键打包器.exe)，再点 **Download raw file**。
 
