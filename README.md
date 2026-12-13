@@ -18,6 +18,20 @@ flowchart LR
 
 SHA256 · `02FCC2E184865B2210F299669830601F0764849D6501401FB236D32CA7DAB09A`
 
+### 工作台界面
+
+![选择 BIP、贴图目录与打包方式](images/workspace.png)
+
+### 打包完成效果
+
+本次示例将一个 BIP 和五个资源打成 14.1 MB 的 KSP。截图精简了日志并隐藏本机路径，实际窗口会显示完整记录。
+
+![进度条、资源清单、包大小和输出位置](images/complete.png)
+
+### 图解与验收页
+
+![从选择场景到独立打包和异机验收](images/guide.png)
+
 ## V2.4 原版
 
 **一句话说明**：把 KeyShot 场景文件 `.bip` 和它引用的贴图、HDR、PSD 自动收齐，一键打成一个 `.ksp`（KeyShot Package）文件；Windows 单文件绿色程序，双击即用，不用装 KeyShot 插件，也不用装 Python。
