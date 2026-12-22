@@ -1,5 +1,21 @@
 # 炮王 ks 渲染一键打包器 · KeyShot `.bip` → `.ksp` 打包工具
 
+## 🆕 [下载 V3.0 · Windows 单文件](https://github.com/paowangstudio/paowang-ks-render-packer/raw/refs/heads/main/%E7%82%AE%E7%8E%8BKS%E6%B8%B2%E6%9F%93%E4%B8%80%E9%94%AE%E6%89%93%E5%8C%85%E5%99%A8-v3.0.exe)
+
+**v3.0 全面改用 KeyShot 官方桌面脚本接口（`lux.savePackage`）原生打包**，不再使用「扫描候选字符串 + ZIP 改扩展名」的旧方案。由 KeyShot 自己处理场景与资源引用，通过临时文件保护、CRC 与资源内容 SHA-256 校验、原子替换，杜绝假成功并保护原有文件。
+
+- 单文件 / 批量 / 文件夹递归打包、拖拽导入、中文路径
+- 自动检测并手动切换 KeyShot 版本，默认输出到原 BIP 旁，支持统一输出目录
+- 同名自动编号 / 覆盖 / 跳过，中途停止、断点续打与失败重试
+- 炮王蓝白统一视觉，支持高 DPI 与窗口置顶
+- 完整源码、构建脚本与验收报告见 [`v3/`](./v3/README.md)
+
+SHA256 · `8160A96B062C4EB4719B07C3A320A60AF527EC1513E6C7B6ACEEC2FF2FC2C6D7`
+
+> 下方保留 V2.5 / V2.4 历史版本下载与说明。
+
+---
+
 ## [下载 V2.5 预览版 · Windows](https://github.com/paowangstudio/paowang-ks-render-packer/raw/refs/heads/main/KSP-Studio-2.5.exe)
 
 新版工作台沿用杨平的 V2.4 打包核心。打开右上角「图解与验收」可查看目录示例、资源检查方法和异机验收步骤。下方保留 V2.4 原版。

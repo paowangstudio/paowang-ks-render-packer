@@ -7,3 +7,13 @@ desktop.ini
 *.bak
 
 # 注意：本仓库刻意跟踪 .exe（它就是发布物），不要添加 *.exe 规则
+
+# v3 构建缓存、测试临时产物与大型 KSP（不上传）
+v3/build3/
+v3/dist3/
+v3/__pycache__/
+v3/*.log
+v3/*.base
+v3/_ks_verify/extracted/
+v3/_ks_probe/
+*.ksp
