@@ -16,4 +16,9 @@ v3/*.log
 v3/*.base
 v3/_ks_verify/extracted/
 v3/_ks_probe/
+v25ui/build25/
+v25ui/dist25/
+v25ui/_ks_verify25/
+v25ui/__pycache__/
+v25ui/*.log
 *.ksp

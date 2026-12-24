@@ -1,6 +1,20 @@
 # 炮王 ks 渲染一键打包器 · KeyShot `.bip` → `.ksp` 打包工具
 
-## 🆕 [下载 V3.0 · Windows 单文件](https://github.com/paowangstudio/paowang-ks-render-packer/raw/refs/heads/main/%E7%82%AE%E7%8E%8BKS%E6%B8%B2%E6%9F%93%E4%B8%80%E9%94%AE%E6%89%93%E5%8C%85%E5%99%A8-v3.0.exe)
+## 🆕 [下载 V2.5 新界面版 · 后台直接打包，免装 KeyShot](https://github.com/paowangstudio/paowang-ks-render-packer/raw/refs/heads/main/%E7%82%AE%E7%8E%8Bks%E6%B8%B2%E6%9F%93%E4%B8%80%E9%94%AE%E6%89%93%E5%8C%85%E5%99%A8-V2.5%E6%96%B0%E7%95%8C%E9%9D%A2%E7%89%88.exe)
+
+**推荐发给同事的版本**：沿用 v2.5 原版打包内核（一字未改）+ v3.0 蓝白统一界面。**打包全程不启动 KeyShot**，同事电脑无需安装 KeyShot，双击 exe 即可后台打包。
+
+- 支持单文件 / 批量 / 文件夹递归、拖拽导入、同名跳过或覆盖、中途停止清理
+- 真实打包 875.3 MiB / 24 成员 / CRC 通过 / 39.2 秒 / 0 个 KeyShot 进程；KeyShot 重开 838 对象、320×320 渲染零差异
+- 完整源码与验收报告见 [`v25ui/`](./v25ui/README.md)
+
+SHA256 · `723055A869092D2CA1817D7121D807820253F9E8C1E9913A35A9362FBBFA4AA3`
+
+> 已知限制：v2.5 包内资源引用以绝对路径为主，跨电脑可移植性弱于 v3.0；若要在无原始素材路径的电脑上打开，建议改用下方 v3.0 官方接口版。
+
+---
+
+## [下载 V3.0 · 官方接口版](https://github.com/paowangstudio/paowang-ks-render-packer/raw/refs/heads/main/%E7%82%AE%E7%8E%8BKS%E6%B8%B2%E6%9F%93%E4%B8%80%E9%94%AE%E6%89%93%E5%8C%85%E5%99%A8-v3.0.exe)
 
 **v3.0 全面改用 KeyShot 官方桌面脚本接口（`lux.savePackage`）原生打包**，不再使用「扫描候选字符串 + ZIP 改扩展名」的旧方案。由 KeyShot 自己处理场景与资源引用，通过临时文件保护、CRC 与资源内容 SHA-256 校验、原子替换，杜绝假成功并保护原有文件。
 
