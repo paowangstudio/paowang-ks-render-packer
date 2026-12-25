@@ -235,6 +235,10 @@ class App:
         self.last_out = ''
         self.topmost = False
         self.nav_buttons = {}
+        # 根目录勾选清单（None=未启用，走原来的单输入逻辑；list=勾选中的 BIP 路径）
+        self.selected_bips = None
+        self.bip_vars = []
+        self.bip_rows = {}
         self.build_ui()
         setup_drag_drop(root, self.on_drop)
         self.drain_log()
@@ -306,6 +310,8 @@ class App:
         self.btn_add.pack(side='left', padx=(0, 6))
         self.btn_dir = BlueButton(tools, text='选择文件夹', command=self.pick_dir)
         self.btn_dir.pack(side='left', padx=6)
+        self.btn_pick = BlueButton(tools, text='选文件夹并挑文件', command=self.pick_root_select)
+        self.btn_pick.pack(side='left', padx=6)
         self.scan_count = tk.Label(tools, text='', bg=C_CARD, fg=C_BLUE,
                                    font=('Microsoft YaHei UI', 9))
         self.scan_count.pack(side='right')
@@ -315,6 +321,39 @@ class App:
         tk.Entry(row, textvariable=self.var_in, font=('Microsoft YaHei UI', 9)).pack(
             side='left', fill='x', expand=True)
         self.var_in.trace_add('write', lambda *a: self.refresh_scan_count())
+
+        # 根目录勾选清单（默认隐藏，点「选文件夹并挑文件」后展开）
+        self.pick_frame = tk.Frame(card1, bg='#F8FAFC', highlightthickness=1,
+                                   highlightbackground=C_BORDER)
+        pick_head = tk.Frame(self.pick_frame, bg='#F8FAFC')
+        pick_head.pack(fill='x', padx=10, pady=(8, 4))
+        tk.Label(pick_head, text='勾上要打包的文件（默认全选，去掉不想打的）',
+                 bg='#F8FAFC', fg=C_TEXT, font=('Microsoft YaHei UI', 9, 'bold')).pack(side='left')
+        self.sel_count = tk.Label(pick_head, text='', bg='#F8FAFC', fg=C_BLUE,
+                                  font=('Microsoft YaHei UI', 9))
+        self.sel_count.pack(side='left', padx=10)
+        BlueButton(pick_head, text='全选', padx=8, pady=3,
+                   command=lambda: self._set_all_bips(True)).pack(side='right', padx=(4, 0))
+        BlueButton(pick_head, text='全不选', padx=8, pady=3,
+                   command=lambda: self._set_all_bips(False)).pack(side='right', padx=(4, 0))
+        BlueButton(pick_head, text='收起', padx=8, pady=3,
+                   command=self._hide_pick_list).pack(side='right', padx=(4, 0))
+        list_wrap = tk.Frame(self.pick_frame, bg='#F8FAFC')
+        list_wrap.pack(fill='x', padx=10, pady=(0, 8))
+        self.pick_canvas = tk.Canvas(list_wrap, height=132, bg='#F8FAFC',
+                                     highlightthickness=0, bd=0)
+        self.pick_scroll = ttk.Scrollbar(list_wrap, orient='vertical',
+                                         command=self.pick_canvas.yview)
+        self.pick_inner = tk.Frame(self.pick_canvas, bg='#F8FAFC')
+        self.pick_inner.bind('<Configure>',
+                             lambda e: self.pick_canvas.configure(scrollregion=self.pick_canvas.bbox('all')))
+        self.pick_canvas.create_window((0, 0), window=self.pick_inner, anchor='nw')
+        self.pick_canvas.configure(yscrollcommand=self.pick_scroll.set)
+        self.pick_canvas.pack(side='left', fill='x', expand=True)
+        self.pick_scroll.pack(side='right', fill='y')
+        self.pick_canvas.bind('<MouseWheel>',
+                              lambda e: self.pick_canvas.yview_scroll(int(-e.delta / 120), 'units'))
+
         self.hint1 = tk.Label(card1, text='选好后会自动找到旁边的贴图文件夹（一般是 KS 文件夹），不用手动填',
                               bg=C_CARD, fg=C_SUB, font=('Microsoft YaHei UI', 8),
                               anchor='w', padx=16)
@@ -439,6 +478,7 @@ class App:
         p = Path(raw)
         if not p.exists():
             return
+        self._clear_pick_list()
         self.var_in.set(str(p))
         if not self.var_assets.get():
             a = auto_detect_assets(str(p))
@@ -464,6 +504,66 @@ class App:
         p = filedialog.askdirectory(title='选择装 .bip 文件的文件夹')
         if p:
             self.set_input(p)
+
+    def pick_root_select(self):
+        """选一个根目录，列出里面所有 .bip 供勾选（默认全选）。"""
+        p = filedialog.askdirectory(title='选一个文件夹，再挑里面要打包的 .bip')
+        if p:
+            self.load_root_bips(p)
+
+    def load_root_bips(self, root_dir):
+        """扫描根目录（含子文件夹）里的 BIP，建立勾选清单，默认全勾。"""
+        root = Path(root_dir)
+        if not root.is_dir():
+            return
+        try:
+            scenes = core.collect_bip_files(root)
+        except Exception as exc:
+            messagebox.showinfo('这个文件夹里没有 BIP 文件',
+                                '没找到可以打包的 .bip 文件：%s' % exc, parent=self.root)
+            return
+        self.set_input(str(root))
+        # 清空旧清单
+        for w in self.pick_inner.winfo_children():
+            w.destroy()
+        self.bip_vars = []
+        self.bip_rows = {}
+        for path in scenes:
+            var = tk.BooleanVar(value=True)
+            try:
+                shown = str(path.relative_to(root))
+            except ValueError:
+                shown = path.name
+            row = tk.Checkbutton(self.pick_inner, text=shown, variable=var,
+                                 bg='#F8FAFC', fg=C_TEXT, activebackground='#F8FAFC',
+                                 font=('Microsoft YaHei UI', 9), anchor='w', justify='left',
+                                 command=self._update_sel_count)
+            row.pack(fill='x', padx=4, pady=1)
+            self.bip_vars.append((path, var))
+        self.selected_bips = [str(p) for p in scenes]
+        self.pick_frame.pack(fill='x', padx=16, pady=(0, 10))
+        self.pick_canvas.yview_moveto(0)
+        self._update_sel_count()
+        self.log_line('\n已列出文件夹里的 %d 个 BIP，默认全选；去掉不想打的勾即可。\n' % len(scenes))
+
+    def _update_sel_count(self):
+        n = sum(1 for _, v in self.bip_vars if v.get())
+        self.sel_count.configure(text='已选 %d / %d 个' % (n, len(self.bip_vars)))
+
+    def _set_all_bips(self, value):
+        for _, v in self.bip_vars:
+            v.set(value)
+        self._update_sel_count()
+
+    def _hide_pick_list(self):
+        self.pick_frame.pack_forget()
+        self.selected_bips = None
+
+    def _clear_pick_list(self):
+        """改用单文件/普通文件夹输入时，收起清单并回到原来的单输入逻辑。"""
+        if self.selected_bips is not None:
+            self.pick_frame.pack_forget()
+        self.selected_bips = None
 
     def pick_assets(self):
         p = filedialog.askdirectory(title='选择贴图文件夹（一般是 KS）')
@@ -524,6 +624,48 @@ class App:
             argv.append('--dry-run')
         return argv
 
+    def build_jobs(self, dry=False):
+        """返回要依次执行的 argv 列表。清单模式按勾选的 BIP 逐个打包，否则走原单输入。"""
+        if self.selected_bips is None:
+            argv = self.build_argv(dry=dry)
+            return [argv] if argv else None
+        picked = [str(p) for p, v in self.bip_vars if v.get()]
+        if not picked:
+            messagebox.showwarning('还没勾选文件', '请至少勾上一个要打包的 .bip 文件', parent=self.root)
+            return None
+        src = self.var_in.get().strip()
+        assets = self.var_assets.get().strip()
+        if not assets:
+            assets = auto_detect_assets(src)
+            if assets:
+                self.var_assets.set(assets)
+                self.log_line('\n自动找到贴图文件夹：%s\n' % assets)
+        jobs = []
+        for one in picked:
+            argv = ['-i', one]
+            if self.var_out.get().strip():
+                argv += ['-o', self.var_out.get().strip()]
+            if assets:
+                argv += ['-a', assets]
+            if self.var_mode.get() == 'group':
+                argv += ['--mode', 'group']
+            if self.var_overwrite.get():
+                argv.append('--overwrite')
+            if self.var_nocompress.get():
+                argv.append('--no-compress')
+            if self.var_noscan.get():
+                argv.append('--no-scan')
+            if self.var_strict.get():
+                argv.append('--strict')
+            if self.var_include_all.get():
+                argv.append('--include-all')
+            if self.var_include_src.get():
+                argv.append('--include-source-dir')
+            if dry:
+                argv.append('--dry-run')
+            jobs.append(argv)
+        return jobs
+
     def _set_running(self, running):
         self._running = running
         state = 'disabled' if running else 'normal'
@@ -531,6 +673,7 @@ class App:
         self.btn_preview.configure(state=state)
         self.btn_add.configure(state=state)
         self.btn_dir.configure(state=state)
+        self.btn_pick.configure(state=state)
         self.btn_stop.configure(state='normal' if running else 'disabled')
         if not running:
             try:
@@ -597,20 +740,47 @@ class App:
                 return
         self.root.after(80, self.drain_finished)
 
-    def _start(self, argv):
+    def _start(self, jobs):
         old_stdout = sys.stdout
         sys.stdout = Redirector(self)
         status, stats = '没成功，请看下方记录', {}
         try:
             t0 = time.monotonic()
-            rc = core.main(argv, progress=self._on_progress, cancel=self._cancel.is_set)
+            total = len(jobs)
+            agg = {'done': 0, 'skip': 0, 'fail': 0, 'warn': 0}
+            rc_final = 0
+            pat = re.compile(r'完成\s*(\d+)[，,]\s*跳过\s*(\d+)[，,]\s*失败\s*(\d+)[，,]\s*资源/清单待核对\s*(\d+)')
+            for idx, argv in enumerate(jobs, 1):
+                if self._cancel.is_set():
+                    rc_final = 130
+                    break
+                mark = len(self._log_lines_snapshot)
+                if total > 1:
+                    self._log_queue.put('\n>>> 第 %d / %d 个：%s\n' % (idx, total, Path(argv[1]).name))
+
+                def make_progress(i, n):
+                    def cb(label, done, tot):
+                        self._on_progress('(%d/%d) %s' % (i, n, label) if n > 1 else label, done, tot)
+                    return cb
+
+                rc = core.main(argv, progress=make_progress(idx, total), cancel=self._cancel.is_set)
+                # 从核心输出的汇总行解析本次统计（不改动核心，仅读取）
+                for m in pat.finditer('\n'.join(self._log_lines_snapshot[mark:])):
+                    agg['done'] += int(m.group(1))
+                    agg['skip'] += int(m.group(2))
+                    agg['fail'] += int(m.group(3))
+                    agg['warn'] += int(m.group(4))
+                if rc == 130:
+                    rc_final = 130
+                    break
+                elif rc == 2:
+                    if rc_final != 1:
+                        rc_final = 2
+                elif rc:
+                    rc_final = 1
             elapsed = time.monotonic() - t0
-            # 从核心输出的汇总行解析统计（不改动核心，仅读取）
-            m = re.search(r'完成\s*(\d+)[，,]\s*跳过\s*(\d+)[，,]\s*失败\s*(\d+)[，,]\s*资源/清单待核对\s*(\d+)',
-                          '\n'.join(self._log_lines_snapshot))
-            if m:
-                stats = {'done': m.group(1), 'skip': m.group(2),
-                         'fail': m.group(3), 'warn': m.group(4)}
+            stats = {k: str(v) for k, v in agg.items()}
+            rc = rc_final
             if rc == 130:
                 status = '已取消 · %.1f 秒' % elapsed
                 self._log_queue.put('\n⏹ 已取消；已完成的包保留，当前未完成包已丢弃\n')
@@ -621,7 +791,7 @@ class App:
                 status = '失败 · %.1f 秒' % elapsed
                 self._log_queue.put('\n⚠ 有文件没打包成功，详见下方记录\n')
             else:
-                status = ('检查完成 · %.1f 秒' if '--dry-run' in argv else '完成 · %.1f 秒') % elapsed
+                status = ('检查完成 · %.1f 秒' if '--dry-run' in jobs[0] else '完成 · %.1f 秒') % elapsed
                 self._log_queue.put('\n✓ 打包结束；数量和结果见上方记录，建议再用 KeyShot 打开确认效果\n')
         except Exception as error:
             status = '出错了，见下方记录'
@@ -633,8 +803,8 @@ class App:
     def _launch(self, dry=False):
         if self._running:
             return
-        argv = self.build_argv(dry=dry)
-        if not argv:
+        jobs = self.build_jobs(dry=dry)
+        if not jobs:
             return
         self._cancel.clear()
         self._log_lines_snapshot = []
@@ -654,7 +824,7 @@ class App:
 
         def worker():
             try:
-                self._start(argv)
+                self._start(jobs)
             finally:
                 core.log = self._orig_log
         threading.Thread(target=worker, daemon=True).start()
