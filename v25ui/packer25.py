@@ -258,7 +258,7 @@ class App:
                  font=('Microsoft YaHei UI', 16, 'bold')).pack(side='left', padx=(6, 8))
         tk.Label(header, text='v2.5', bg='#1D4ED8', fg='#FFFFFF',
                  font=('Segoe UI', 10, 'bold'), padx=8, pady=3).pack(side='left')
-        tk.Label(header, text='免开 KeyShot · 后台直接打包 · 本地处理', bg=C_HEADER,
+        tk.Label(header, text='不用装 KeyShot · 直接打包 · 只在本机处理', bg=C_HEADER,
                  fg='#93C5FD', font=('Microsoft YaHei UI', 9)).pack(side='left', padx=16)
         self.top_btn = tk.Button(header, text='↥ 置顶', bg='#163A66', fg='#DBEAFE',
                                  relief='flat', bd=0, cursor='hand2',
@@ -271,10 +271,10 @@ class App:
         side = tk.Frame(body, bg=C_SIDE, width=196)
         side.pack(side='left', fill='y')
         side.pack_propagate(False)
-        tk.Label(side, text='工作流', bg=C_SIDE, fg='#94A3B8',
+        tk.Label(side, text='操作步骤', bg=C_SIDE, fg='#94A3B8',
                  font=('Microsoft YaHei UI', 9, 'bold')).pack(anchor='w', padx=18, pady=(20, 10))
-        for idx, text in enumerate(['1  选择或拖入 BIP', '2  确认资源与输出',
-                                    '3  开始打包', '4  结果与验收']):
+        for idx, text in enumerate(['1  选文件或拖进来', '2  确认贴图与保存位置',
+                                    '3  点开始打包', '4  看打包结果']):
             btn = tk.Label(side, text=text, bg=C_SIDE, fg='#CBD5E1',
                            font=('Microsoft YaHei UI', 10), anchor='w', padx=18, pady=10,
                            cursor='hand2')
@@ -283,7 +283,7 @@ class App:
             self.nav_buttons[idx] = btn
         self.highlight_nav(0)
         tk.Frame(side, bg='#1E3A5F', height=1).pack(fill='x', padx=14, pady=18)
-        tk.Label(side, text='无需安装或打开 KeyShot\n扫描候选资源 + 后台打包\n\n不修改原始 BIP / 贴图\n失败保护原有 KSP',
+        tk.Label(side, text='不用装、也不用打开 KeyShot\n自动找齐贴图，后台直接打包\n\n不会改动你的原文件\n打包失败不会弄坏原有包',
                  bg=C_SIDE, fg='#93C5FD', font=('Microsoft YaHei UI', 9),
                  anchor='w', justify='left', padx=18).pack(anchor='w', fill='x')
 
@@ -296,15 +296,15 @@ class App:
         card1.pack(fill='x', pady=(0, 10))
         head1 = tk.Frame(card1, bg=C_CARD)
         head1.pack(fill='x', padx=16, pady=(12, 6))
-        tk.Label(head1, text='第 1 步 · 选择或拖入 BIP 场景', bg=C_CARD, fg=C_TEXT,
+        tk.Label(head1, text='第 1 步 · 选择或拖入要打包的文件', bg=C_CARD, fg=C_TEXT,
                  font=('Microsoft YaHei UI', 11, 'bold')).pack(side='left')
-        tk.Label(head1, text='支持单个 BIP 或整个文件夹；可直接拖入窗口', bg=C_CARD,
+        tk.Label(head1, text='可以选一个文件，也可以选整个文件夹；直接拖进来也行', bg=C_CARD,
                  fg=C_SUB, font=('Microsoft YaHei UI', 9)).pack(side='left', padx=12)
         tools = tk.Frame(card1, bg=C_CARD)
         tools.pack(fill='x', padx=16, pady=(0, 8))
         self.btn_add = BlueButton(tools, text='选择文件', command=self.pick_file)
         self.btn_add.pack(side='left', padx=(0, 6))
-        self.btn_dir = BlueButton(tools, text='选择目录', command=self.pick_dir)
+        self.btn_dir = BlueButton(tools, text='选择文件夹', command=self.pick_dir)
         self.btn_dir.pack(side='left', padx=6)
         self.scan_count = tk.Label(tools, text='', bg=C_CARD, fg=C_BLUE,
                                    font=('Microsoft YaHei UI', 9))
@@ -315,7 +315,7 @@ class App:
         tk.Entry(row, textvariable=self.var_in, font=('Microsoft YaHei UI', 9)).pack(
             side='left', fill='x', expand=True)
         self.var_in.trace_add('write', lambda *a: self.refresh_scan_count())
-        self.hint1 = tk.Label(card1, text='拖入或选择后会自动识别附近的贴图目录（一般为 KS 文件夹）',
+        self.hint1 = tk.Label(card1, text='选好后会自动找到旁边的贴图文件夹（一般是 KS 文件夹），不用手动填',
                               bg=C_CARD, fg=C_SUB, font=('Microsoft YaHei UI', 8),
                               anchor='w', padx=16)
         self.hint1.pack(fill='x', pady=(0, 10))
@@ -323,7 +323,7 @@ class App:
         # 第 2 步：资源和输出设置
         card2 = rounded_card(work)
         card2.pack(fill='x', pady=(0, 10))
-        tk.Label(card2, text='第 2 步 · 资源、输出与打包设置', bg=C_CARD, fg=C_TEXT,
+        tk.Label(card2, text='第 2 步 · 贴图放哪、打包好存哪', bg=C_CARD, fg=C_TEXT,
                  font=('Microsoft YaHei UI', 11, 'bold')).pack(anchor='w', padx=16, pady=(12, 6))
         grid = tk.Frame(card2, bg=C_CARD)
         grid.pack(fill='x', padx=16, pady=(0, 8))
@@ -336,14 +336,14 @@ class App:
         tk.Entry(grid, textvariable=self.var_out, font=('Microsoft YaHei UI', 9)).grid(
             row=1, column=1, sticky='ew', padx=4, pady=3)
         BlueButton(grid, text='…', command=self.pick_out, padx=8, pady=3).grid(row=1, column=2, padx=4)
-        tk.Radiobutton(grid, text='每个 BIP 单独一个 KSP（推荐）', variable=self.var_mode,
+        tk.Radiobutton(grid, text='每个文件各打一个包（推荐）', variable=self.var_mode,
                        value='each', bg=C_CARD, fg=C_TEXT,
                        font=('Microsoft YaHei UI', 9)).grid(row=2, column=1, sticky='w', pady=2)
-        tk.Radiobutton(grid, text='全部合并成一个 KSP', variable=self.var_mode,
+        tk.Radiobutton(grid, text='全部合成一个包', variable=self.var_mode,
                        value='group', bg=C_CARD, fg=C_TEXT,
                        font=('Microsoft YaHei UI', 9)).grid(row=3, column=1, sticky='w', pady=2)
-        for r, text in enumerate(['贴图/资源目录（留空自动识别）', 'KSP 输出目录（留空=BIP 旁）',
-                                  '打包模式', '']):
+        for r, text in enumerate(['贴图文件夹（留空自动找）', '打包好存到哪里（留空=放原文件旁边）',
+                                  '打包方式', '']):
             if text:
                 tk.Label(grid, text=text, bg=C_CARD, fg=C_TEXT,
                          font=('Microsoft YaHei UI', 9)).grid(row=r, column=0, sticky='w', pady=3)
@@ -358,12 +358,12 @@ class App:
         self.var_include_all = tk.BooleanVar(value=False)
         self.var_include_src = tk.BooleanVar(value=False)
         checks = [
-            ('覆盖已存在的 KSP', self.var_overwrite),
-            ('不压缩（更快，文件更大）', self.var_nocompress),
-            ('不自动收集贴图（只打包 BIP）', self.var_noscan),
-            ('严格模式：有未解决候选引用时不生成', self.var_strict),
-            ('收集资源目录内全部贴图', self.var_include_all),
-            ('加入 BIP 同级贴图', self.var_include_src),
+            ('重新打包，覆盖原来的包', self.var_overwrite),
+            ('打包更快，但文件会更大', self.var_nocompress),
+            ('只打包文件，不自动收集贴图', self.var_noscan),
+            ('有贴图找不到时，先别生成包', self.var_strict),
+            ('把贴图文件夹里的图全部带上', self.var_include_all),
+            ('也带上文件旁边的贴图', self.var_include_src),
         ]
         for i, (text, var) in enumerate(checks):
             tk.Checkbutton(opt, text=text, variable=var, bg=C_CARD, fg=C_TEXT,
@@ -379,7 +379,7 @@ class App:
         act.pack(fill='x', padx=16, pady=(0, 8))
         self.btn_start = BlueButton(act, text='▶ 开始打包', primary=True, command=self.run)
         self.btn_start.pack(side='left', padx=(0, 8))
-        self.btn_preview = BlueButton(act, text='仅预览', command=self.dryrun)
+        self.btn_preview = BlueButton(act, text='先试试（不生成文件）', command=self.dryrun)
         self.btn_preview.pack(side='left', padx=6)
         self.btn_stop = BlueButton(act, text='■ 停止', command=self.cancel, state='disabled')
         self.btn_stop.pack(side='left', padx=6)
@@ -392,7 +392,7 @@ class App:
         stat.pack(fill='x', padx=16, pady=(0, 10))
         self.stat_vars = {}
         for key, label, color in [('done', '完成', C_GREEN), ('skip', '跳过', C_SUB),
-                                  ('fail', '失败', C_RED), ('warn', '待核对', C_AMBER)]:
+                                  ('fail', '失败', C_RED), ('warn', '需确认', C_AMBER)]:
             box = tk.Frame(stat, bg='#F8FAFC', highlightthickness=1, highlightbackground=C_BORDER)
             box.pack(side='left', fill='x', expand=True, padx=(0, 8))
             v = tk.StringVar(value='0')
@@ -405,16 +405,16 @@ class App:
         # 第 4 步：日志与结果
         card4 = rounded_card(work)
         card4.pack(fill='both', expand=True)
-        tk.Label(card4, text='第 4 步 · 运行日志与验收结果', bg=C_CARD, fg=C_TEXT,
+        tk.Label(card4, text='第 4 步 · 打包过程与结果', bg=C_CARD, fg=C_TEXT,
                  font=('Microsoft YaHei UI', 11, 'bold')).pack(anchor='w', padx=16, pady=(10, 4))
         self.log = tk.Text(card4, height=6, bg=C_LOG_BG, fg=C_LOG_FG,
                            font=('Consolas', 9), wrap='word', state='disabled', relief='flat')
         self.log.pack(fill='both', expand=True, padx=16, pady=(0, 6))
         bottom = tk.Frame(card4, bg=C_CARD)
         bottom.pack(fill='x', padx=16, pady=(0, 10))
-        self.btn_out = BlueButton(bottom, text='打开输出目录', command=self.open_output)
+        self.btn_out = BlueButton(bottom, text='打开打包好的文件', command=self.open_output)
         self.btn_out.pack(side='left', padx=(0, 8))
-        tk.Label(bottom, text='提示：扫描为启发式分析，交付前请在 KeyShot 中打开 KSP 复核渲染。',
+        tk.Label(bottom, text='提示：打包完成后，建议在 KeyShot 中打开确认一下效果。',
                  bg=C_CARD, fg=C_SUB, font=('Microsoft YaHei UI', 8)).pack(side='right')
 
     def highlight_nav(self, idx):
@@ -444,34 +444,34 @@ class App:
             a = auto_detect_assets(str(p))
             if a:
                 self.var_assets.set(a)
-                self.log_line('\n自动识别到贴图目录：%s\n' % a)
+                self.log_line('\n自动找到贴图文件夹：%s\n' % a)
         self.highlight_nav(0)
 
     def on_drop(self, paths):
         if paths:
             self.set_input(paths[0])
             if len(paths) > 1:
-                self.log_line('\n已拖入多个路径，v2.5 每次处理一个输入；已取第一个，'
-                              '如需批量请直接拖入所在文件夹。\n')
+                self.log_line('\n一次只能打包一个，已取拖进来的第一个；'
+                              '想批量打包，请把整个文件夹拖进来。\n')
 
     def pick_file(self):
-        p = filedialog.askopenfilename(title='选择 .bip 文件',
+        p = filedialog.askopenfilename(title='选择要打包的 .bip 文件',
                                        filetypes=[('BIP 文件', '*.bip'), ('所有文件', '*.*')])
         if p:
             self.set_input(p)
 
     def pick_dir(self):
-        p = filedialog.askdirectory(title='选择包含 .bip 的目录')
+        p = filedialog.askdirectory(title='选择装 .bip 文件的文件夹')
         if p:
             self.set_input(p)
 
     def pick_assets(self):
-        p = filedialog.askdirectory(title='选择贴图/资源目录（KS）')
+        p = filedialog.askdirectory(title='选择贴图文件夹（一般是 KS）')
         if p:
             self.var_assets.set(p)
 
     def pick_out(self):
-        p = filedialog.askdirectory(title='选择 KSP 输出目录')
+        p = filedialog.askdirectory(title='选择打包好保存到哪个文件夹')
         if p:
             self.var_out.set(p)
 
@@ -482,7 +482,7 @@ class App:
             return
         try:
             scenes = core.collect_bip_files(Path(src))
-            self.scan_count.configure(text='已识别 %d 个 BIP 场景' % len(scenes))
+            self.scan_count.configure(text='找到 %d 个要打包的文件' % len(scenes))
         except Exception:
             self.scan_count.configure(text='')
 
@@ -490,17 +490,17 @@ class App:
     def build_argv(self, dry=False):
         src = self.var_in.get().strip()
         if not src:
-            messagebox.showwarning('缺少输入', '请先选择或拖入 .bip 文件或所在目录', parent=self.root)
+            messagebox.showwarning('还没选文件', '请先选择或拖入 .bip 文件，或所在的文件夹', parent=self.root)
             return None
         if not Path(src).exists():
-            messagebox.showerror('路径不存在', '输入路径不存在：%s' % src, parent=self.root)
+            messagebox.showerror('找不到这个位置', '找不到这个文件或文件夹：%s' % src, parent=self.root)
             return None
         assets = self.var_assets.get().strip()
         if not assets:
             assets = auto_detect_assets(src)
             if assets:
                 self.var_assets.set(assets)
-                self.log_line('\n自动识别到贴图目录：%s\n' % assets)
+                self.log_line('\n自动找到贴图文件夹：%s\n' % assets)
         argv = ['-i', src]
         if self.var_out.get().strip():
             argv += ['-o', self.var_out.get().strip()]
@@ -600,7 +600,7 @@ class App:
     def _start(self, argv):
         old_stdout = sys.stdout
         sys.stdout = Redirector(self)
-        status, stats = '失败，见日志', {}
+        status, stats = '没成功，请看下方记录', {}
         try:
             t0 = time.monotonic()
             rc = core.main(argv, progress=self._on_progress, cancel=self._cancel.is_set)
@@ -615,16 +615,16 @@ class App:
                 status = '已取消 · %.1f 秒' % elapsed
                 self._log_queue.put('\n⏹ 已取消；已完成的包保留，当前未完成包已丢弃\n')
             elif rc == 2:
-                status = '完成（有资源待核对）· %.1f 秒' % elapsed
-                self._log_queue.put('\n⚠ 完成，但有资源/清单待核对，详情见日志\n')
+                status = '完成（有贴图需确认）· %.1f 秒' % elapsed
+                self._log_queue.put('\n⚠ 打包完成，但有贴图没找到，详见下方记录\n')
             elif rc:
                 status = '失败 · %.1f 秒' % elapsed
-                self._log_queue.put('\n⚠ 打包未全部成功，退出码 %d（详情见上方日志）\n' % rc)
+                self._log_queue.put('\n⚠ 有文件没打包成功，详见下方记录\n')
             else:
-                status = ('预览完成 · %.1f 秒' if '--dry-run' in argv else '完成 · %.1f 秒') % elapsed
-                self._log_queue.put('\n✓ 任务结束；生成/跳过数量见上方日志，材质仍需在 KeyShot 核对\n')
+                status = ('检查完成 · %.1f 秒' if '--dry-run' in argv else '完成 · %.1f 秒') % elapsed
+                self._log_queue.put('\n✓ 打包结束；数量和结果见上方记录，建议再用 KeyShot 打开确认效果\n')
         except Exception as error:
-            status = '异常，见日志'
+            status = '出错了，见下方记录'
             self._log_queue.put('\n出错：%s\n' % error)
         finally:
             sys.stdout = old_stdout
@@ -669,7 +669,7 @@ class App:
         if self._running and not self._cancel.is_set():
             self._cancel.set()
             self.btn_stop.configure(state='disabled')
-            self.log_line('\n已请求取消，正在停止并清理临时文件…\n')
+            self.log_line('\n正在停止，并清理没打完的临时文件…\n')
 
     def close(self):
         if self._running:
@@ -689,7 +689,7 @@ class App:
         elif os.path.isdir(src):
             os.startfile(src)
         else:
-            messagebox.showinfo('提示', '请先选择 BIP 文件或输出目录', parent=self.root)
+            messagebox.showinfo('提示', '请先选要打包的文件，或打包好保存的位置', parent=self.root)
 
 
 def main():
